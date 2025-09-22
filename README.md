@@ -95,6 +95,45 @@ print(imf_summary)
 
 Outputs are computed with LensKit metrics (e.g., `NDCG@K`) and returned via `RunAnalysis.list_summary()`.
 
+### Results and Metrics
+
+The primary evaluation metric in this project is NDCG@K (Normalized Discounted Cumulative Gain), which measures ranking quality by rewarding hits at higher positions. Below is an example comparison (illustrative from a sample run) at K=50:
+
+| Model                                         | NDCG@50 |
+| --------------------------------------------- | ------- |
+| Hybrid (authors+genres+subjects, BPR, 50-dim) | 0.13    |
+| Implicit MF (50-dim)                          | 0.10    |
+| Popularity                                    | 0.04    |
+
+Reproduce metrics from code:
+
+```python
+from lenskit.metrics import RunAnalysis, NDCG
+from Models import recommend_using_hybrid, recommend_using_pop, recommend_using_IMF
+
+train_dir = "a4-train-data"
+test_actions = "a4-eval-actions.parquet"
+
+# Each helper returns RunAnalysis.list_summary() with NDCG@K
+hybrid = recommend_using_hybrid(train_dir, test_actions, components="all", loss="bpr", embedding_size=50)
+pop = recommend_using_pop(train_dir, test_actions)
+imf = recommend_using_IMF(train_dir, test_actions, N=50)
+
+print("Hybrid NDCG@50:\n", hybrid)
+print("Popularity NDCG@50:\n", pop)
+print("IMF NDCG@50:\n", imf)
+```
+
+To compute additional metrics (optional), you can extend the analysis in `Models.py` by adding metrics such as `Hit(k=50)`, `RecipRank(k=50)`, or `RBP(p=0.8)`, and recomputing via `RunAnalysis`.
+
+### Why the Hybrid Model Outperforms Simpler Recommenders
+
+- **Cold-start resilience**: Uses authors/genres/subjects to recommend plausible items for users or books with sparse interaction history, where popularity and plain MF degrade.
+- **Better ranking signals**: Pairwise training with **BPR/logistic** directly optimizes relative order, improving NDCG over RMSE-oriented approaches.
+- **Content-regularized item factors**: `EmbeddingBag` aggregates tag embeddings, enriching item representations beyond co-consumption signals so long-tail items rank better.
+- **Component control**: You can enable only `authors`, only `genres`, etc., to align with domain priors or data quality, improving robustness.
+- **Consistency across users**: Popularity ignores personalization; hybrid personalizes while leveraging global content structure.
+
 ### Jupyter Notebook
 
 Open the end-to-end notebook for a guided workflow:
