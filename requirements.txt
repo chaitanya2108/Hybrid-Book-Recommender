@@ -1,0 +1,15 @@
+# DSCI 641 Winter 2025 Requirements File
+# VERSION 10.1, Feb. 28, 2025
+# NOTE: for Linux, it is better to use the pyproject.toml version
+numpy ~=1.26
+pandas ~=2.0
+pyarrow >=18
+# LensKit
+lenskit[sklearn] >=2025.1.1rc3
+# analysis and reporting
+notebook ~=7.3
+ipykernel >=6
+seaborn ~=0.13.2
+# script libraries
+docopt-ng >=0.9
+humanize ~=4.10
